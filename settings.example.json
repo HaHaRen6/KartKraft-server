@@ -1,0 +1,16 @@
+{
+  "Mode": "Dedicated",
+  "GameExe": "",
+  "Track": "AMSP",
+  "VehicleClass": "KA100",
+  "Collisions": true,
+  "TickRate": 30,
+  "PracticeSeconds": 900,
+  "Language": "zh",
+  "ListenAddress": "0.0.0.0",
+  "ListenPort": 18886,
+  "SessionMode": "practice",
+  "RaceWaitSeconds": 90,
+  "RaceLaps": 3,
+  "RaceMinDrivers": 0
+}

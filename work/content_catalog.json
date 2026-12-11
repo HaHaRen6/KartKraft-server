@@ -1,0 +1,122 @@
+{
+  "build": "10203351",
+  "tracks": [
+    {
+      "id": "GENK",
+      "label": "Genk",
+      "package": "/Game/KartKraft/Maps/GENK/GENK_Parent"
+    },
+    {
+      "id": "AMSP",
+      "label": "Atlanta Motorsports Park",
+      "package": "/Game/KartKraft/Maps/AMSP/AMSP_Parent"
+    },
+    {
+      "id": "WMKC",
+      "label": "Whilton Mill",
+      "package": "/Game/KartKraft/Maps/WMKC/WMKC_Parent"
+    },
+    {
+      "id": "PFI",
+      "label": "PF International",
+      "package": "/Game/KartKraft/Maps/PFI/PFI_Parent"
+    },
+    {
+      "id": "PFIClassic",
+      "label": "PFI Classic（经典）",
+      "package": "/Game/KartKraft/Maps/PFI/PFI_Classic_Parent"
+    },
+    {
+      "id": "PFIN",
+      "label": "PFI Night（夜间）",
+      "package": "/Game/KartKraft/Maps/PFI/PFI_Night_Parent"
+    },
+    {
+      "id": "GKCV",
+      "label": "GKCV",
+      "package": "/Game/KartKraft/Maps/GKCV/GKCV_Parent"
+    },
+    {
+      "id": "GKCVReverse",
+      "label": "GKCV Reverse（反向）",
+      "package": "/Game/KartKraft/Maps/GKCV/GKCV_Reverse_Parent"
+    },
+    {
+      "id": "GKCVEnduro",
+      "label": "GKCV Enduro（耐力）",
+      "package": "/Game/KartKraft/Maps/GKCV/GKCV_Enduro_Parent"
+    },
+    {
+      "id": "GEEL",
+      "label": "Geelong",
+      "package": "/Game/KartKraft/Maps/GEEL/GEEL_Parent"
+    },
+    {
+      "id": "GEELReverse",
+      "label": "Geelong Reverse（反向）",
+      "package": "/Game/KartKraft/Maps/GEEL/GEEL_Reverse_Parent"
+    },
+    {
+      "id": "BRENT",
+      "label": "Brentomonte",
+      "package": "/Game/KartKraft/Maps/BRENT/BRENT_Parent"
+    },
+    {
+      "id": "Hangar",
+      "label": "Hangar（机库）",
+      "package": "/Game/KartKraft/Maps/Hangar/Hangar_Parent"
+    },
+    {
+      "id": "NTK",
+      "label": "NTK",
+      "package": "/Game/KartKraft/Maps/NTK/NTK_Parent"
+    },
+    {
+      "id": "AMSPB",
+      "label": "AMSP Track B",
+      "package": "/Game/KartKraft/Maps/AMSP/AMSP_TrackB_Data"
+    },
+    {
+      "id": "AMSPC",
+      "label": "AMSP Track C",
+      "package": "/Game/KartKraft/Maps/AMSP/AMSP_TrackC_Parent"
+    },
+    {
+      "id": "GEELE",
+      "label": "Geelong 环境测试",
+      "package": "/Game/KartKraft/Maps/GEEL/GEEL_EnvironmentManagerTesting_Parent"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "KA100",
+      "label": "KA100",
+      "row": "51F368A94C15E8B7FE690898B8FC29D8"
+    },
+    {
+      "id": "X30",
+      "label": "X30",
+      "row": "C55CAFCB43BD211C973CACB67A0A2FD4"
+    },
+    {
+      "id": "KZ2",
+      "label": "KZ2",
+      "row": "B9E7E68C4180FCC2F545DABC0D48DA7E"
+    },
+    {
+      "id": "KartKross",
+      "label": "KartKross",
+      "row": "CategoryKartKross"
+    },
+    {
+      "id": "MonsterKart",
+      "label": "Monster Kart",
+      "row": "CategoryMonsterKart"
+    },
+    {
+      "id": "Any",
+      "label": "不限车型（跟随玩家）",
+      "row": null
+    }
+  ]
+}
