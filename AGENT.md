@@ -2,9 +2,9 @@
 
 ## 项目定位
 
-本目录是 2026-11-16 从 `output/01-DedicatedServer` 整理出的后续开发源。目前是未发布的实验项目，0.1.0 的本地发行准备见 `docs/RELEASING.md`。先读 `README.md` 的原理、限制和开发状态，再修改代码。
+本目录是 2026-11-16 从 `output/01-DedicatedServer` 整理出的后续开发源。目前是未发布的实验项目，0.1.0 的本地发行准备见 `docs/RELEASING.md`。先读 `README.md` 的原理与限制，以及 [开发记录](docs/DEVELOPMENT.md)，再修改代码。
 
-当前适配 Windows x64 和 KartKraft 1.1.4.3127 / Steam build 10203351。图形启动器默认监听 `0.0.0.0:18886`，进阶设置可编辑监听 IPv4 和 UDP 端口。已验证本机与 Radmin 两名客机同时接入、发车、同步名单及车辆互见，也已验证 AMSP 正式赛道的双车低速碰撞。更多实测范围见 `README.md`。
+当前适配 Windows x64 和 KartKraft 1.1.4.3127 / Steam build 10203351。图形启动器默认监听 `0.0.0.0:18886`，进阶设置可编辑监听 IPv4 和 UDP 端口。已验证本机与 Radmin 两名客机同时接入、发车、同步名单及车辆互见，也已验证 AMSP 正式赛道的双车低速碰撞。更多实测范围见 [开发记录](docs/DEVELOPMENT.md#已验证)。
 
 ## 代码位置
 
@@ -48,7 +48,7 @@
 3. 修改 C# 入口才运行 `dev/Rebuild-Launcher.ps1`。Python 源码修改直接生效。
 4. 有意更新项目文件后运行 `runtime/python.exe dev/manifest.py`，然后 `--check` 确认清单一致。
 5. 实测需记录地图、车型、Tick、碰撞设置、身份是否来自本机、进程角色、时间和结论。区分代码完成、配置回读、SERVER READY 与实际驾驶验收。
-6. 在 README 的“开发相关”更新已完成、已验证、待检查。历史失败记录保留时间与背景，不能用一次通过覆盖所有未验收场景。
+6. 在 `docs/DEVELOPMENT.md` 更新已完成、已验证、待检查。历史失败记录保留时间与背景，不能用一次通过覆盖所有未验收场景。
 7. 地图和车型的实车记录写入 `docs/CONTENT-VALIDATION.md`。分别登记开服、原生配置、驾驶有效圈及双客机验收，保留测试版本、场次和证据。
 
 ## 后续发布准备
