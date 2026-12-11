@@ -38,7 +38,17 @@ function Resolve-KKGame {
     }
     $exe = $candidates | Where-Object {Test-Path -LiteralPath $_ -PathType Leaf} | Select-Object -First 1
     if (-not $exe) { throw 'KartKraft not found. Set GameExe in settings.json to the Shipping executable.' }
-    $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+    $sha256 = [Security.Cryptography.SHA256]::Create()
+    try {
+        $stream = [IO.File]::OpenRead($exe)
+        try {
+            $hash = [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-','').ToLowerInvariant()
+        } finally {
+            $stream.Dispose()
+        }
+    } finally {
+        $sha256.Dispose()
+    }
     if ($hash -ne 'd31b63c429d5e9d879e552860a601dfab953a2ce6fb941effd6562ac2b618839') {
         throw 'Unsupported game build. This package supports Steam build 10203351 only.'
     }
