@@ -1,12 +1,13 @@
 ﻿[CmdletBinding()]
 param([string] $ReplayFile, [string] $GameProfile)
 $ErrorActionPreference = 'Stop'
-$state = Join-Path $PSScriptRoot 'runs\net-monitor'
+$projectRoot = Split-Path -Parent $PSScriptRoot
+$state = Join-Path $projectRoot 'runs\net-monitor'
 New-Item -ItemType Directory -Path $state -Force | Out-Null
-$python = (Join-Path $PSScriptRoot 'runtime\python.exe')
+$python = Join-Path $projectRoot 'runtime\python.exe'
 $pythonw = Join-Path (Split-Path -Parent $python) 'pythonw.exe'
 if (Test-Path -LiteralPath $pythonw) { $python = $pythonw }
-$script = Join-Path $PSScriptRoot 'work\kartkraft_net_monitor_ui.py'
+$script = Join-Path $projectRoot 'work\kartkraft_net_monitor_ui.py'
 $arguments = '"{0}"' -f $script
 if ($GameProfile) {
     $resolvedProfile = (Resolve-Path -LiteralPath $GameProfile).Path

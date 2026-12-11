@@ -10,7 +10,7 @@ param(
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 . (Join-Path $PSScriptRoot 'Common.ps1')
 $exe = Resolve-KKGame
-$kkCatalog = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'work\content_catalog.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$kkCatalog = Get-Content -LiteralPath (Join-Path $kkPackage 'work\content_catalog.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($kkSettings.Track -notin @($kkCatalog.tracks.id)) { throw 'Select a track from the installed content catalog.' }
 if (-not $kkSettings.VehicleClass) { $kkSettings | Add-Member NoteProperty VehicleClass 'KA100' -Force }
 if ($null -eq $kkSettings.Collisions) { $kkSettings | Add-Member NoteProperty Collisions $true -Force }
@@ -64,7 +64,7 @@ if ($listenAddress -notmatch '^\d{1,3}(\.\d{1,3}){3}$' -or
     throw 'ListenAddress must be the server computer IPv4 address or 0.0.0.0 for all IPv4 adapters.'
 }
 if ($CheckOnly) {
-    & $kkPython (Join-Path $PSScriptRoot 'work\probe-kartkraft-dedicated.py') --name preflight --apply --listen-address $listenAddress --port $Port --check-bind
+    & $kkPython (Join-Path $kkPackage 'work\probe-kartkraft-dedicated.py') --name preflight --apply --listen-address $listenAddress --port $Port --check-bind
     if ($LASTEXITCODE -ne 0) { throw 'Server UDP bind check failed.' }
     Write-Host ('Preflight OK: ' + $exe)
     exit 0
@@ -76,5 +76,5 @@ if ($name -notmatch '^server-[A-Za-z0-9-]{1,80}$') { throw 'Invalid server run n
 Write-Host ('Starting '+$kkSettings.Track+' dedicated server. Steam must already be logged in.')
 Write-Host 'Wait for SERVER READY before starting the client or stopping this run with Stop-Server.cmd.'
 $collisionMode = if ($kkSettings.Collisions) {'on'} else {'off'}
-& $kkPython (Join-Path $PSScriptRoot 'work\probe-kartkraft-dedicated.py') --name $name --game-exe $exe --output-root (Join-Path $PSScriptRoot 'runs') --apply --publish-current-server --steam-app-id --warm-audio-cache --repair-register-task --trace-grid --repair-late-grid --enable-remote-prediction --track $kkSettings.Track --vehicle-class $kkSettings.VehicleClass --collisions $collisionMode --tick-rate $kkSettings.TickRate --listen-address $listenAddress --port $Port --seconds $RunSeconds @sessionArgs
+& $kkPython (Join-Path $kkPackage 'work\probe-kartkraft-dedicated.py') --name $name --game-exe $exe --output-root (Join-Path $kkPackage 'runs') --apply --publish-current-server --steam-app-id --warm-audio-cache --repair-register-task --trace-grid --repair-late-grid --enable-remote-prediction --track $kkSettings.Track --vehicle-class $kkSettings.VehicleClass --collisions $collisionMode --tick-rate $kkSettings.TickRate --listen-address $listenAddress --port $Port --seconds $RunSeconds @sessionArgs
 if ($LASTEXITCODE -ne 0) { throw 'Server runner failed. Inspect its events.jsonl and server.log.' }

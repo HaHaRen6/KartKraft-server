@@ -35,7 +35,7 @@ class SettingsTests(unittest.TestCase):
     def test_command_keeps_path_as_one_argument(self):
         root=Path('E:/space folder/独服')
         cmd=model.command('Start-Server.ps1','-RunName','server-test',package=root)
-        self.assertIn(str(root/'Start-Server.ps1'),cmd); self.assertEqual(cmd[-2:],['-RunName','server-test'])
+        self.assertIn(str(root/'scripts/Start-Server.ps1'),cmd); self.assertEqual(cmd[-2:],['-RunName','server-test'])
 
     def test_remote_options_preserve_remote_profile_path(self):
         profile=r'C:\Users\Kart Player\AppData\Local\KartKraft-Client\Guest-local'

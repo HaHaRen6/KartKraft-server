@@ -84,7 +84,7 @@ def save_settings(data, package=PACKAGE):
 
 
 def command(script, *args, package=PACKAGE):
-    return ['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(package/script),*map(str,args)]
+    return ['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(package/'scripts'/script),*map(str,args)]
 
 
 def remote_steam_options(profile):
@@ -103,7 +103,7 @@ def remote_setup_command(address, port, package=PACKAGE):
     host = IPv4Address(address)
     if host.is_unspecified or host.is_loopback:
         raise ValueError('请填写远程车手可以访问的服务器 IPv4。')
-    generator = (package/'New-KartKraftGuestAuto.ps1').read_text(encoding='utf-8-sig').rstrip()
+    generator = (package/'scripts/New-KartKraftGuestAuto.ps1').read_text(encoding='utf-8-sig').rstrip()
     return (
         '& {\n$ErrorActionPreference = \'Stop\'\n$launch = & {\n'+generator+
         f"\n}} -Address '{host}' -Port {port} -OutputRoot (Join-Path $env:LOCALAPPDATA 'KartKraft-Client')\n"+

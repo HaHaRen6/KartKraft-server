@@ -34,16 +34,16 @@
 
 ## 维护与迁移
 
-当前源码在 `work/` 和根目录 PowerShell 脚本中。`runtime/` 是工作区的运行环境，`tests/` 和 `dev/tools/` 提供回归测试和探针。默认配置见 `settings.example.json`，持久化设置写入本机的 `settings.json`。开发约定及 C# 入口重建命令见 [AGENT.md](../AGENT.md)。
+当前源码在 `work/` 和 `scripts/` 中，CMD 和 PowerShell 入口统一放在 `scripts/`。`runtime/` 是工作区的运行环境，`tests/` 和 `dev/tools/` 提供回归测试和探针。默认配置见 `settings.example.json`，持久化设置写入本机的 `settings.json`。开发约定及 C# 入口重建命令见 [AGENTS.md](../AGENTS.md)。
 
 迁移服务器时整体复制 `kartkraft-server`，排除 `runs/`。在新电脑安装匹配版本的游戏并登录 Steam，重新选择游戏路径和监听地址。远程客户端用新地址重新生成启动项。
 
-脚本入口可用于开服、停止服务器和启动本机客户端。开服脚本读取 `settings.json`，输出 `SERVER READY` 后即可加入。 [启动服务器](../Start-Server.cmd) · [停止服务器](../Stop-Server.cmd) · [启动本机客户端](../Start-Client.cmd)
+脚本入口可用于开服、停止服务器和启动本机客户端。开服脚本读取 `settings.json`，输出 `SERVER READY` 后即可加入。 [启动服务器](../scripts/Start-Server.cmd) · [停止服务器](../scripts/Stop-Server.cmd) · [启动本机客户端](../scripts/Start-Client.cmd)
 
 在项目根目录运行回归测试。修改文件后更新并核对 SHA256 清单：
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\dev\Run-Tests.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-Tests.ps1
 .\runtime\python.exe .\dev\manifest.py
 .\runtime\python.exe .\dev\manifest.py --check
 ```

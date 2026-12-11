@@ -87,7 +87,7 @@ def build_archives(version, tag, build, out):
             raise FileNotFoundError('Prepare the local runtime before building the Windows package')
 
         subprocess.run(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
-                        str(package / 'dev/Rebuild-Launcher.ps1')], cwd=package, check=True)
+                        str(package / 'scripts/Rebuild-Launcher.ps1')], cwd=package, check=True)
         files = [(package / rel, rel) for rel in (*source_files, Path('KartKraftServer.exe'))]
         files.extend((ROOT / rel, rel) for rel in runtime_files)
 

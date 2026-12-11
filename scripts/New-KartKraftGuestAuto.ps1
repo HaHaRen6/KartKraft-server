@@ -3,7 +3,7 @@ param(
     [string] $Address = '127.0.0.1',
     [ValidateRange(1, 65535)] [int] $Port = 18886,
     [string] $LogDirectory = (Join-Path $env:LOCALAPPDATA 'project_k\Saved\Logs'),
-    [string] $OutputRoot = (Join-Path $PSScriptRoot 'runs')
+    [string] $OutputRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) 'runs')
 )
 
 $ErrorActionPreference = 'Stop'

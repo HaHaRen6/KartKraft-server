@@ -16,7 +16,7 @@ if ($null -ne $ready.port -and
 $process = Get-CimInstance Win32_Process -Filter ("ProcessId=" + [int]$ready.pid) -ErrorAction SilentlyContinue
 if (-not $process -or -not $process.CommandLine.Contains($server)) { throw 'The ready server has exited. Start a new server first.' }
 if (-not (Get-NetUDPEndpoint -LocalPort $port -ErrorAction SilentlyContinue | Where-Object {$_.OwningProcess -eq $ready.pid -and $_.LocalAddress -eq $listenAddress})) { throw 'Server endpoint is not ready.' }
-$existing = @(Get-CimInstance Win32_Process -Filter "Name='project_k-Win64-Shipping.exe'" | Where-Object {$_.CommandLine -like ('*' + (Join-Path $PSScriptRoot 'runs\Guest-') + '*')})
+$existing = @(Get-CimInstance Win32_Process -Filter "Name='project_k-Win64-Shipping.exe'" | Where-Object {$_.CommandLine -like ('*' + (Join-Path $kkPackage 'runs\Guest-') + '*')})
 if ($existing.Count) { throw 'A client from this package is already running. Close it before starting another.' }
 $address = if ($listenAddress -eq '0.0.0.0') { '127.0.0.1' } else { $listenAddress }
 $profile = New-KKGuest $address $port

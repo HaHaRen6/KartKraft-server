@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$kkPackage = $PSScriptRoot
+$kkPackage = Split-Path -Parent $PSScriptRoot
 $kkPython = Join-Path $kkPackage 'runtime\python.exe'
 $kkSettingsPath = Join-Path $kkPackage 'settings.json'
 if (-not (Test-Path -LiteralPath $kkSettingsPath -PathType Leaf)) {
@@ -92,7 +92,7 @@ function Start-KKGame([string]$Exe, [string]$Profile, [string]$Extra = '') {
     Write-Host ('Profile: ' + $Profile)
 }
 function New-KKGuest([string]$Address, [int]$Port) {
-    $launch = & (Join-Path $kkPackage 'New-KartKraftGuestAuto.ps1') -Address $Address -Port $Port -OutputRoot (Join-Path $kkPackage 'runs')
+    $launch = & (Join-Path $kkPackage 'scripts\New-KartKraftGuestAuto.ps1') -Address $Address -Port $Port -OutputRoot (Join-Path $kkPackage 'runs')
     if ($launch -notmatch '^-UserDir="([^"]+)"$') { throw 'Identity generator did not return one valid profile.' }
     $profile = $Matches[1]
     Copy-KKLocalPreferences $profile
