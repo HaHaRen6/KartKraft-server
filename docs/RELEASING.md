@@ -15,6 +15,6 @@ Git 标签 `v0.1.0` 指向源码快照。源码 ZIP 来自该标签。Windows �
 | pefile | 2024.8.26 | 包内 `runtime/vendor/pefile-2024.8.26.dist-info/LICENSE`。 [pefile 发行页](https://pypi.org/project/pefile/2024.8.26/) |
 | Microsoft VC++ 和 UCRT | 本地运行时的 `vcruntime*.dll`、`msvcp*.dll`、`api-ms-win-*` 等 | 公开分发前需核查现有二进制的来源及对应分发条款。 [Microsoft 分发说明](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files?view=msvc-170) |
 
-项目自身许可证待维护者确定。Windows 压缩包用于本地验收，公开分发前应完成第三方运行时的来源和许可核对，并在另一台 Windows x64 电脑上验证解压、环境检查、启动器和匹配版本的游戏开服。KartKraft 游戏文件由使用者通过 Steam 安装。 [GitHub 仓库许可证说明](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+项目源码采用 [MIT License](../LICENSE)。Windows 压缩包用于本地验收，公开分发前应完成第三方运行时的来源和许可核对，并在另一台 Windows x64 电脑上验证解压、环境检查、启动器和匹配版本的游戏开服。KartKraft 游戏文件由使用者通过 Steam 安装。
 
 `_frida.pyd` 大约 161 MiB。运行时单独随压缩包提供，源码仓库内的单文件须满足 GitHub 的 100 MiB 限制。确认公开分发条件后，可把 Windows 包作为 Release 附件。发布正文见 [0.1.0 版本说明](../CHANGELOG.md)。 [GitHub 大文件说明](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github) · [GitHub Release 附件说明](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
