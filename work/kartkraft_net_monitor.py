@@ -114,6 +114,7 @@ class LogTail:
     def reset(self):
         self.counts = dict(overflows=0, closes=0, joins=0, out_of_order=0)
         self.events = deque(maxlen=80)
+        self.event_seq = 0
         self.map = None
         self.tick = None
         self.collision = None
@@ -129,7 +130,7 @@ class LogTail:
         utc = None
         if stamp:
             utc = datetime.strptime(stamp.group(1), '%Y.%m.%d-%H.%M.%S:%f').replace(tzinfo=timezone.utc)
-            timestamp = utc.astimezone(timezone(timedelta(hours=8))).strftime('%H:%M:%S')
+            timestamp = utc.astimezone().strftime('%H:%M:%S')
         phase = SESSION_STATE.search(line)
         if phase and (name := SESSION_PHASES.get(phase.group(1))):
             if self.phase=='results' and name in ('preparing','practice','pre_race','rolling','racing'):
@@ -144,15 +145,18 @@ class LogTail:
                 rows = session_result_rows(payload)
                 # A post-race reconnect can return the same ID with fewer laps and a new place.
                 # A later result can still finalize an earlier provisional classification.
+                accepted = not rows and not self.results
                 if rows and (not self.results or (
                         self.results.keys() <= rows.keys() and
                         all((rows[key]['laps'] or 0) >= (row['laps'] or 0) for key,row in self.results.items()) and
                         result_completeness(rows) > result_completeness(self.results))):
                     self.results = rows
-                for player in payload['playerResults']:
-                    lap = player.get('fastestLapTime')
-                    if player.get('bHasFastestLap') is True and result_seconds(lap) is not None:
-                        self.result_best_lap = min(lap, self.result_best_lap or lap)
+                    accepted = True
+                if accepted:
+                    for player in payload['playerResults']:
+                        lap = player.get('fastestLapTime')
+                        if player.get('bHasFastestLap') is True and result_seconds(lap) is not None:
+                            self.result_best_lap = min(lap, self.result_best_lap or lap)
             except (ValueError, KeyError, TypeError, AttributeError):
                 pass
         event = None
@@ -186,7 +190,8 @@ class LogTail:
         if 'BlackScreen.OnExit()' in line:
             event = '已退出初始化黑屏'
         if event:
-            self.events.append(dict(time=timestamp, text=event))
+            self.event_seq += 1
+            self.events.append(dict(seq=self.event_seq, time=timestamp, text=event))
 
     def poll(self):
         if not self.path.is_file():
@@ -194,7 +199,7 @@ class LogTail:
         with self.path.open('rb') as f:
             prefix = f.read(128)
             size = f.seek(0, 2)
-            if size < self.offset or (self.prefix and prefix != self.prefix):
+            if size < self.offset or (self.prefix and not prefix.startswith(self.prefix)):
                 self.offset, self.carry = 0, b''
                 self.reset()
             self.prefix = prefix
@@ -649,7 +654,7 @@ def load_history(path):
     path = Path(path)
     if path.stat().st_size > 40*1024*1024:
         raise ValueError('请选不超过40MB的JSONL采样文件')
-    rows = []
+    rows = deque(maxlen=2000)
     with path.open(encoding='utf-8-sig') as f:
         for line in f:
             if not line.strip():
@@ -671,10 +676,9 @@ def load_history(path):
             r['max_queue'] = max((c['waiting'] for c in r['channels']),default=None)
             r['history'] = True
             rows.append(r)
-            rows = rows[-2000:]
     if not rows:
         raise ValueError('文件中没有可识别的队列采样')
-    return rows
+    return list(rows)
 
 
 def worker(out, stop, record_root, profile_filter=None):

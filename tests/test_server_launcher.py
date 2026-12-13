@@ -311,5 +311,30 @@ class UiTests(unittest.TestCase):
         self.assertFalse(self.app.stopping)
         self.assertNotIn('disabled',self.app.start.state())
 
+    def test_recovery_preserves_float_practice_duration(self):
+        profile=Path(model.PACKAGE/'runs/server-float-practice')
+        now=datetime.now(timezone.utc)
+        self.app.monitor.profile=profile
+        self.app.monitor.latest_live=dict(
+            role='独立服务器',status='connected',profile=str(profile),utc=now.isoformat(),
+            session={'time_limit':300.0},
+            process=dict(pid=24,creation_time_filetime=int((now-timedelta(seconds=10)-datetime(1601,1,1,tzinfo=timezone.utc)).total_seconds()*10000000)),
+        )
+        ready=dict(pid=24,utc=(now-timedelta(seconds=5)).isoformat(),track='AMSP',vehicle_class='KA100',
+                   collisions='on',tick_rate=30,listen_address='0.0.0.0',port=18886,session_mode='practice')
+        with patch('pathlib.Path.read_text',return_value=json.dumps(ready)):
+            self.app.sync_server_state()
+        self.assertEqual(self.app.active_settings['PracticeSeconds'],300)
+        self.assertEqual(self.app.minutes.get(),'5')
+
+    def test_start_server_failure_preserves_previous_profile(self):
+        previous=Path(model.PACKAGE/'runs/server-previous')
+        self.app.profile=previous
+        with patch('server_launcher.save_settings',side_effect=model.validate), \
+             patch('server_launcher.launch',side_effect=OSError('spawn failed')), \
+             patch('server_launcher.messagebox.showerror'):
+            self.app.start_server()
+        self.assertEqual(self.app.profile,previous)
+
 
 if __name__=='__main__': unittest.main(verbosity=2)

@@ -381,12 +381,16 @@ def main():
     state = WORKSPACE/'runs/net-monitor'
     state.mkdir(parents=True,exist_ok=True)
     lock = (state/'window.lock').open('a+b')
+    lock.seek(0,2)
     if lock.tell() == 0:
         lock.write(b'0');lock.flush()
     lock.seek(0)
     try:
         msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
     except OSError:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None,'联机调试监视器已打开，请切换到已有窗口。','KartKraft 联机调试',0x40)
+        lock.close()
         return
     (state/'window.pid').write_text(str(os.getpid()),encoding='ascii')
     try:

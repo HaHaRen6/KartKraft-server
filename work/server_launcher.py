@@ -803,8 +803,9 @@ class Launcher:
         if self.active_settings is None:
             settings={**settings,'GameExe':self.exe.get(),'Language':self.tr.language}
             seconds=sample.get('session',{}).get('time_limit')
-            if type(seconds) is int and 180<=seconds<=900:
-                settings['PracticeSeconds']=seconds
+            if (settings['SessionMode']=='practice' and isinstance(seconds,(int,float)) and
+                    not isinstance(seconds,bool) and 180<=seconds<=900 and float(seconds).is_integer()):
+                settings['PracticeSeconds']=int(seconds)
             self.active_settings=settings
             self.apply_form(settings)
         self.ready=True
@@ -981,10 +982,11 @@ class Launcher:
             settings=save_settings(self.form())
             self.apply_form(settings)
             name='server-'+datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:6]
-            self.profile=PACKAGE/'runs'/name
+            profile=PACKAGE/'runs'/name
             self.process=launch('Start-Server.ps1','-RunName',name,
                                 '-ListenAddress',settings['ListenAddress'],'-Port',settings['ListenPort'],
                                 '-SessionMode',settings['SessionMode'])
+            self.profile=profile
         except (ValueError,KeyError,OSError) as e:
             messagebox.showerror(self.tr('无法启动'),self.tr(str(e)),parent=self.root); return
         self.active_settings=settings

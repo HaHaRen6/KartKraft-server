@@ -223,6 +223,19 @@ ENGLISH = {
     '游戏 HTTPS 连接失败（TLS），不属于可靠队列溢出': 'Game HTTPS connection failed (TLS)',
     '已退出初始化黑屏': 'Initialization screen closed',
     '场景 {map} · Tick上限 {tick}': 'World {map} · Tick cap {tick}',
+    '发现多个匹配游戏进程，暂停采集；可用 -GameProfile 指定配置目录': 'Multiple matching game processes found; sampling paused.',
+    '无法验证游戏文件': 'Could not verify the game executable.',
+    '游戏版本未验证，已停止内存读取（仅支持 build 10203351）': 'Unverified game build; memory reading stopped (only build 10203351 is supported).',
+    '可靠队列字段校验失败': 'Reliable queue field validation failed.',
+    '对象表结构校验失败': 'Object table validation failed.',
+    '连接数组边界异常': 'Connection array bounds error.',
+    '正在切换网络世界，等待对象稳定': 'World transition in progress; waiting for objects to stabilize.',
+    '网络驱动连接字段校验失败': 'Net driver connection validation failed.',
+    '通道计数异常': 'Channel count out of bounds.',
+    '请选不超过40MB的JSONL采样文件': 'Select a JSONL sample file no larger than 40 MB.',
+    '历史样本计数无效': 'Invalid queue count in sample history.',
+    '文件中没有可识别的队列采样': 'No recognizable queue samples found in file.',
+    '等待本机 KartKraft 启动 · 启动后自动连接': 'Waiting for local KartKraft server · connects automatically',
 }
 
 

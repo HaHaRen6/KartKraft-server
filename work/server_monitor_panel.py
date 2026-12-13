@@ -20,6 +20,7 @@ class ServerMonitorPanel(Monitor):
     def __init__(self, root, *, on_events=None, translate=None, **kwargs):
         self.on_events = on_events
         self.seen_events = set()
+        self.seen_profile = None
         super().__init__(root, embedded=True, translate=translate or UiText(), **kwargs)
 
     def label(self, parent, text='', size=9, color=INK, bg=BG, **kw):
@@ -151,8 +152,12 @@ class ServerMonitorPanel(Monitor):
         elif not self.empty_table.winfo_manager():
             self.empty_table.place(relx=.5,rely=.65,anchor='center')
         if self.on_events and not self.history_file:
+            profile_key = str(self.profile)
+            if profile_key != self.seen_profile:
+                self.seen_events.clear()
+                self.seen_profile = profile_key
             for event in (r.get('log') or {}).get('events', []):
-                key = (str(self.profile), event.get('time'), event.get('text'))
+                key = ('seq', event['seq']) if 'seq' in event else ('text', event.get('time'), event.get('text'))
                 if key not in self.seen_events:
                     self.seen_events.add(key)
                     text=event.get('text','')

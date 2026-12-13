@@ -1,4 +1,5 @@
 import json, tempfile, unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch, Mock
 import tkinter as tk
@@ -7,6 +8,7 @@ from kartkraft_net_monitor_ui import Monitor
 from kartkraft_net_monitor import LogTail
 from server_launcher import Launcher
 from server_launcher_model import current_profile
+from server_monitor_panel import ServerMonitorPanel
 
 
 def sample(pid=1,waiting=12):
@@ -65,6 +67,39 @@ class EmbeddedTests(unittest.TestCase):
         tail.line(marker+json.dumps({'playerResults':[driver]}))
         tail.line(marker+json.dumps({'playerResults':[{**driver,'resultType':'Finished'}]}))
         self.assertEqual(tail.state()['results'][0]['status'],'Finished')
+
+    def test_stale_results_do_not_overwrite_result_best_lap(self):
+        tail=LogTail('unused')
+        marker='LogTemp: ARaceGameState::OnRep_SessionResults : '
+        winner=dict(playerUniqueId={'iD':8},playerDisplayName='Winner',position=0,resultType='Finished',
+                    lapsComplete=3,bHasFastestLap=True,fastestLapTime=50.5)
+        stale=dict(playerUniqueId={'iD':8},playerDisplayName='Winner',position=0,resultType='Finished',
+                   lapsComplete=1,bHasFastestLap=True,fastestLapTime=12.0)
+        tail.line(marker+json.dumps({'playerResults':[winner]}))
+        tail.line(marker+json.dumps({'playerResults':[stale]}))
+        self.assertEqual(tail.state()['result_best_lap'],50.5)
+
+    def test_log_timestamps_use_local_timezone_and_same_second_events_are_preserved(self):
+        log_file=self.folder/'server.log'
+        log_file.write_text('[2026.11.17-05.06.56:100][1]LogNet: UNetConnection::Close: peer1\n',encoding='utf-8')
+        tail=LogTail(log_file)
+        first=tail.poll()
+        expected_time=datetime(2026,11,17,5,6,56,100000,tzinfo=timezone.utc).astimezone().strftime('%H:%M:%S')
+        self.assertEqual(first['events'][0]['time'],expected_time)
+        with log_file.open('a',encoding='utf-8') as stream:
+            stream.write('[2026.11.17-05.06.56:200][2]LogNet: UNetConnection::Close: peer2\n' + 'x'*160 + '\n')
+        second=tail.poll()
+        self.assertEqual(second['closes'],2)
+        self.assertEqual(len(second['events']),2)
+        seen=[]
+        panel_frame=tk.Frame(self.root)
+        panel=ServerMonitorPanel(panel_frame,on_events=seen.append,record_root=self.folder/'panel',enable_worker=False)
+        try:
+            panel.consume({**sample(),'log':second})
+            panel.render()
+            self.assertEqual(len(seen),2)
+        finally:
+            panel.shutdown()
 
     def test_runtime_values_override_old_lua_log(self):
         self.monitor.consume(sample()); self.monitor.render()
