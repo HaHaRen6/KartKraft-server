@@ -87,6 +87,22 @@ def command(script, *args, package=PACKAGE):
     return ['powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',str(package/'scripts'/script),*map(str,args)]
 
 
+def format_ue_command_line(argv):
+    """Build a Windows command line matching UE4 FParse::Value (-Key="value with spaces")."""
+    parts = []
+    for index, arg in enumerate(argv):
+        if any(char in arg for char in '"\x00\r\n'):
+            raise ValueError('Command-line arguments must not contain quotes or control characters')
+        if index > 0 and arg.startswith('-') and '=' in arg:
+            key, value = arg.split('=', 1)
+            parts.append(f'{key}="{value}"' if any(char.isspace() for char in value) else arg)
+        elif any(char.isspace() for char in arg):
+            parts.append(f'"{arg}"')
+        else:
+            parts.append(arg)
+    return ' '.join(parts)
+
+
 def remote_steam_options(profile):
     profile = profile.strip()
     match = re.fullmatch(r'-UserDir="([^"\r\n]+)"(?:\s+-EnableGRPC=false)?',profile,re.I)

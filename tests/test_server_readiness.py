@@ -6,7 +6,7 @@ from datetime import datetime,timedelta,timezone
 from unittest.mock import patch
 
 from kartkraft_net_monitor import discover_game,process_by_id
-from server_launcher_model import ready_settings
+from server_launcher_model import format_ue_command_line, ready_settings
 
 
 class ReadinessTests(unittest.TestCase):
@@ -56,6 +56,24 @@ class ReadinessTests(unittest.TestCase):
         for invalid in (0,-1,True,'42'):
             with self.subTest(pid=invalid),self.assertRaises(ValueError):
                 process_by_id(invalid)
+
+    def test_ue_command_line_quotes_spaced_paths_after_equals(self):
+        cmd = format_ue_command_line([
+            r'C:\Program Files\Steam\project_k-Win64-Shipping.exe',
+            'project_k',
+            '-server',
+            r'-UserDir=D:\My Games\KartKraft Server\runs\server-1',
+            r'-ABSLOG=D:\My Games\KartKraft Server\runs\server-1\server.log',
+            '-Port=18886',
+        ])
+        self.assertEqual(
+            cmd,
+            r'"C:\Program Files\Steam\project_k-Win64-Shipping.exe" project_k -server '
+            r'-UserDir="D:\My Games\KartKraft Server\runs\server-1" '
+            r'-ABSLOG="D:\My Games\KartKraft Server\runs\server-1\server.log" -Port=18886',
+        )
+        with self.assertRaises(ValueError):
+            format_ue_command_line(['exe', '-UserDir=C:\\bad"path'])
 
 
 if __name__=='__main__':

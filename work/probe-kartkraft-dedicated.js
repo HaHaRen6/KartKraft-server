@@ -1,6 +1,20 @@
 // Isolated process only. One-shot bootstrap experiment, not a production server.
 const game = Process.getModuleByName('project_k-Win64-Shipping.exe');
 const base = game.base;
+let fixedCommandLine = null;
+if (CONFIG.command_line) {
+    fixedCommandLine = Memory.allocUtf16String(CONFIG.command_line);
+    const kernelBase = Process.findModuleByName('kernelbase.dll');
+    const kernel32 = Process.findModuleByName('kernel32.dll');
+    const getCmdLineW = (kernelBase && kernelBase.findExportByName('GetCommandLineW')) ||
+        (kernel32 && kernel32.findExportByName('GetCommandLineW'));
+    if (!getCmdLineW) throw new Error('GetCommandLineW export unavailable');
+    Interceptor.attach(getCmdLineW, {
+        onLeave(retval) {
+            retval.replace(fixedCommandLine);
+        }
+    });
+}
 for (const [rva, expected] of CONFIG.signatures) {
     const actual = Array.from(new Uint8Array(base.add(rva).readByteArray(expected.length)));
     if (actual.some((b, i) => b !== expected[i])) throw new Error('Build signature mismatch');
@@ -113,7 +127,7 @@ if (CONFIG.repair_register_task) {
     }
     // Borrow a verified DataTableRowHandle only for the native copy operation.
     // Restore the original TArray header on return; never transfer Frida allocation ownership.
-    function uniqueObject(name, clsName) {
+    function findObjects(name, clsName) {
         const t=base.add(0x6b2c470), chunks=t.readPointer(), count=t.add(20).readS32(), found=[];
         if (count<1 || count>1000000) throw new Error('Invalid object table');
         for(let ci=0;ci<Math.ceil(count/65536);ci++) {
@@ -124,6 +138,10 @@ if (CONFIG.repair_register_task) {
                 if((name===null || objectName(obj)===name) && objectName(obj.add(0x10).readPointer())===clsName) found.push(obj);
             }
         }
+        return found;
+    }
+    function uniqueObject(name, clsName) {
+        const found = findObjects(name, clsName);
         if(found.length!==1) throw new Error('Object not unique: '+name+'/'+clsName);
         return found[0];
     }
@@ -656,8 +674,7 @@ if (CONFIG.repair_register_task) {
         if (kind(inner) !== 'StructProperty') throw new Error('Expected task struct');
         return {obj:data, cls:inner.add(0x78).readPointer()};
     }
-    function configureRemotePrediction() {
-        const state = uniqueObject(null, 'RaceGameState');
+    function configureRemotePrediction(state) {
         const cls = state.add(0x10).readPointer();
         const fields = [
             ['Method', 0xb2c, 0x1ab53d0, 0],
@@ -679,49 +696,49 @@ if (CONFIG.repair_register_task) {
         send({event:'remote_prediction_configured', settings:settings.map(({name,before,value}) => ({name,before,value}))});
     }
     let ticks = 0;
+    let taskRepaired = false;
     const taskHook = Interceptor.attach(base.add(0x384f610), {
         onEnter() {
             if (++ticks % 30 !== 0) return;
             try {
                 if (this.threadId !== base.add(0x6a9f278).readU32() || base.add(0x6a9f224).readU8() !== 0)
                     throw new Error('Task repair requires the dedicated game thread');
-                const cls = base.add(0x6a43728).readPointer();
-                if (cls.isNull()) {
-                    if (ticks >= 2700) throw new Error('Native registration task class unavailable');
-                    return;
-                }
-                if (objectName(cls) !== 'ServerTask_RegisterRaceMember' || objectName(cls.add(0x10).readPointer()) !== 'Class')
-                    throw new Error('Unexpected native registration class');
-                const table = base.add(0x6b2c470), chunks = table.readPointer(), count = table.add(20).readS32();
-                if (count < 1 || count > 1000000) throw new Error('Object count outside bounds');
-                const found = [];
-                for (let ci = 0; ci < Math.ceil(count / 65536); ci++) {
-                    const chunk = chunks.add(ci * 8).readPointer();
-                    for (let i = 0, n = Math.min(65536, count - ci * 65536); i < n; i++) {
-                        const obj = chunk.add(i * 24).readPointer();
-                        if (obj.isNull() || (obj.add(8).readU32() & (0x10 | 0x400 | 0x1000 | 0x2000))) continue;
-                        if (objectName(obj) === 'Task_RegisterRaceMembers' && objectName(obj.add(0x10).readPointer()) === 'TaskListSegmentDataAsset')
-                            found.push(obj);
+                if (!taskRepaired) {
+                    const cls = base.add(0x6a43728).readPointer();
+                    if (cls.isNull()) {
+                        if (ticks >= 2700) throw new Error('Native registration task class unavailable');
+                        return;
                     }
+                    if (objectName(cls) !== 'ServerTask_RegisterRaceMember' || objectName(cls.add(0x10).readPointer()) !== 'Class')
+                        throw new Error('Unexpected native registration class');
+                    const found = findObjects('Task_RegisterRaceMembers', 'TaskListSegmentDataAsset');
+                    if (!found.length && ticks < 2700) return;
+                    if (found.length !== 1) throw new Error('Registration task asset not unique or unavailable');
+                    let t = oneStructElement(found[0], found[0].add(0x10).readPointer(), 'Tasks');
+                    t = oneStructElement(t.obj, t.cls, 'TaskOptions');
+                    const taskProp = field(t.cls, 'Task');
+                    if (kind(taskProp) !== 'StructProperty') throw new Error('Expected task definition');
+                    const task = atField(t.obj, taskProp), taskClass = taskProp.add(0x78).readPointer();
+                    const p = field(taskClass, 'TaskClass');
+                    if (kind(p) !== 'ClassProperty') throw new Error('Expected task class reference');
+                    const slot = atField(task, p);
+                    if (!slot.readPointer().isNull()) throw new Error('Refusing to overwrite an existing task class');
+                    slot.writePointer(cls);
+                    if (!slot.readPointer().equals(cls)) throw new Error('Task reference postcheck failed');
+                    send({event:'registration_task_reference_restored', asset:'Task_RegisterRaceMembers', class_name:objectName(cls), slot:slot.toString()});
+                    taskRepaired = true;
                 }
-                if (!found.length && ticks < 2700) return;
-                if (found.length !== 1) throw new Error('Registration task asset not unique or unavailable');
-                let t = oneStructElement(found[0], found[0].add(0x10).readPointer(), 'Tasks');
-                t = oneStructElement(t.obj, t.cls, 'TaskOptions');
-                const taskProp = field(t.cls, 'Task');
-                if (kind(taskProp) !== 'StructProperty') throw new Error('Expected task definition');
-                const task = atField(t.obj, taskProp), taskClass = taskProp.add(0x78).readPointer();
-                const p = field(taskClass, 'TaskClass');
-                if (kind(p) !== 'ClassProperty') throw new Error('Expected task class reference');
-                const slot = atField(task, p);
-                if (!slot.readPointer().isNull()) throw new Error('Refusing to overwrite an existing task class');
-                slot.writePointer(cls);
-                if (!slot.readPointer().equals(cls)) throw new Error('Task reference postcheck failed');
-                send({event:'registration_task_reference_restored', asset:'Task_RegisterRaceMembers', class_name:objectName(cls), slot:slot.toString()});
-                if (CONFIG.enable_remote_prediction) configureRemotePrediction();
+                if (CONFIG.enable_remote_prediction) {
+                    const states = findObjects(null, 'RaceGameState');
+                    if (states.length !== 1) {
+                        if (ticks >= 2700) throw new Error('RaceGameState not unique or unavailable (' + states.length + ')');
+                        return;
+                    }
+                    configureRemotePrediction(states[0]);
+                }
                 taskHook.detach();
             } catch (error) {
-                send({event:'registration_task_repair_refused', error:String(error)});
+                send({event: taskRepaired ? 'remote_prediction_refused' : 'registration_task_repair_refused', error:String(error)});
                 taskHook.detach();
             }
         }

@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent/'runtime/vendor'))
 import frida
 import pefile
 from server_content import TRACKS, VEHICLE_CLASSES
+from server_launcher_model import format_ue_command_line
 
 EXE = Path('project_k-Win64-Shipping.exe')
 SHA256 = 'd31b63c429d5e9d879e552860a601dfab953a2ce6fb941effd6562ac2b618839'
@@ -173,6 +174,11 @@ def main():
     if args.render_client:
         argv.remove('-nullrhi')
         argv += ['-RenderOffScreen', '-windowed', '-ResX=640', '-ResY=360']
+    needs_ue_cmdline = any(
+        arg.startswith('-') and '=' in arg and any(char.isspace() for char in arg.split('=', 1)[1])
+        for arg in argv[1:]
+    )
+    ue_command_line = format_ue_command_line(argv) if needs_ue_cmdline else None
     (root/'arguments.json').write_text(json.dumps(argv, indent=2), encoding='utf-8')
     stream = (root/'events.jsonl').open('w', encoding='utf-8')
     lock = threading.Lock()
@@ -180,8 +186,14 @@ def main():
     exited = threading.Event()
     initialized = threading.Event()
     milestones = set()
-    needed = {'bootstrap_applied','audio_platform_cache_warmed','registration_task_reference_restored',
-              'native_map_selected','vehicle_class_applied','collision_policy_armed'}
+    needed = set()
+    if args.apply:
+        needed.add('bootstrap_applied')
+    if args.warm_audio_cache:
+        needed.add('audio_platform_cache_warmed')
+    if args.repair_register_task:
+        needed.update({'registration_task_reference_restored',
+                       'native_map_selected', 'vehicle_class_applied', 'collision_policy_armed'})
     if args.practice_seconds:
         needed.add('practice_time_task_overridden')
     if race:
@@ -195,16 +207,18 @@ def main():
         nonlocal start_status
         row = dict(utc=datetime.now(timezone.utc).isoformat(), **payload)
         name = payload.get('event', '')
+        line = json.dumps(row, ensure_ascii=False)
         with lock:
-            stream.write(json.dumps(row, ensure_ascii=False)+'\n'); stream.flush()
+            if not stream.closed:
+                stream.write(line + '\n'); stream.flush()
             if name in ('race_start_gate_armed', 'race_start_waiting', 'race_start_released'):
                 start_status = dict(count=payload['count'], released=name == 'race_start_released')
-        print(json.dumps(row, ensure_ascii=False), flush=True)
-        milestones.add(name)
-        if name.endswith('_refused') or name in ('refused', 'script_error'):
-            failed.set()
-        if needed <= milestones:
-            initialized.set()
+            print(line, flush=True)
+            milestones.add(name)
+            if name.endswith('_refused') or name in ('refused', 'script_error'):
+                failed.set()
+            if needed and needed <= milestones:
+                initialized.set()
     def message(msg, data):
         if msg.get('type') == 'send':
             event(msg['payload'])
@@ -232,7 +246,8 @@ def main():
             event(dict(event='process_detached', reason=reason, crash=str(crash) if crash else None))
             exited.set()
         session.on('detached', detached)
-        script_config = dict(apply=args.apply, signatures=signatures, warm_audio_cache=args.warm_audio_cache,
+        script_config = dict(apply=args.apply, signatures=signatures, command_line=ue_command_line,
+                             warm_audio_cache=args.warm_audio_cache,
                              repair_register_task=args.repair_register_task, practice_seconds=args.practice_seconds,
                              race_laps=args.race_laps if race else None, pre_race_seconds=args.pre_race_seconds,
                              race_min_drivers=minimum_drivers,
@@ -284,7 +299,12 @@ def main():
                                 utc=datetime.now(timezone.utc).isoformat())
                     ready_tmp = root/'ready.tmp'
                     ready_tmp.write_text(json.dumps(data), encoding='utf-8')
-                    ready_tmp.replace(root/'ready.json')
+                    try:
+                        ready_tmp.replace(root/'ready.json')
+                    except PermissionError:
+                        if time.monotonic() >= ready_deadline:
+                            raise
+                        continue  # A launcher may briefly hold the previous ready file open on Windows.
                     if args.publish_current_server:
                         current_tmp = root/'current-server.tmp'
                         current_tmp.write_text(json.dumps(dict(profile=str(root))), encoding='utf-8')
@@ -323,7 +343,8 @@ def main():
             except frida.InvalidOperationError: pass
         if guard_handle:
             reader['kernel'].CloseHandle(guard_handle)
-        stream.close()
+        with lock:
+            stream.close()
 
 if __name__ == '__main__':
     main()
