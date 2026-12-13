@@ -2,12 +2,16 @@
 import json
 from pathlib import Path
 import argparse
+import sys
 import threading
+
+root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(root / 'work'))
+sys.path.insert(0, str(root / 'runtime/vendor'))
 
 import frida
 from kartkraft_net_monitor import Probe, discover_game
 
-root = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('profile', type=Path)
 profile = parser.parse_args().profile.resolve()

@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import runpy
 import tempfile
 import unittest
 from datetime import datetime,timedelta,timezone
@@ -74,6 +75,17 @@ class ReadinessTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             format_ue_command_line(['exe', '-UserDir=C:\\bad"path'])
+
+    def test_diagnostic_reader_supports_all_catalog_maps(self):
+        work = Path(__file__).resolve().parents[1] / 'work'
+        catalog = json.loads((work / 'content_catalog.json').read_text(encoding='utf-8'))
+        reader = runpy.run_path(str(work / 'read-kartkraft-player-entities.py'))
+        is_supported = reader['is_supported_map']
+        self.assertEqual(len(catalog['tracks']), 17)
+        for track in catalog['tracks']:
+            with self.subTest(track=track['id']):
+                self.assertTrue(is_supported(track['package'] + '.PersistentLevel.RacePlayerState_0'))
+        self.assertFalse(is_supported('/Game/KartKraft/Maps/Void.PersistentLevel.RacePlayerState_0'))
 
 
 if __name__=='__main__':

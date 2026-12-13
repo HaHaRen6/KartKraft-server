@@ -13,11 +13,15 @@ from pathlib import Path
 reader = runpy.run_path(str(Path(__file__).with_name("read-kartkraft-race-objects.py")))
 Objects, kernel, module_base = (reader[key] for key in ("Objects", "k", "module_base"))
 SLOTS = ("vehicle", "avatar", "drone", "team")
+SUPPORTED_MAPS = frozenset(
+    item["package"].rsplit("/", 1)[-1]
+    for item in json.loads(Path(__file__).with_name("content_catalog.json").read_text(encoding="utf-8"))["tracks"]
+)
 
 
 def is_supported_map(path):
     package = path.partition('.')[0]
-    return package.rsplit('/', 1)[-1] in {"AMSP_Parent", "GENK_Parent"}
+    return package.rsplit('/', 1)[-1] in SUPPORTED_MAPS
 
 
 def process_identity(handle, pid):
