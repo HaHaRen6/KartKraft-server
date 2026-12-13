@@ -1,4 +1,17 @@
-# KartKraft 服务器启动器 v0.1.0
+# KartKraft 服务器启动器 v0.1.1
+
+适配 KartKraft 1.1.4.3127（Steam build 10203351），重点修复开服初始化竞态、含空格路径启动与监控/脚本边界问题：
+
+- 修复远程预测初始化在 `RaceGameState` 尚未就绪时直接报错中止开服的时序竞态（解决 PFI 等地图偶发开服失败）。
+- 修复独立服务器在含空格路径下通过 Frida 启动时 UE4 命令行 `-UserDir` / `-ABSLOG` 参数引号格式问题，并加固回调线程日志写入与 `ready.json` 原子替换重试。
+- 修复启动器恢复已运行练习赛时因浮点时长导致无法恢复实际练习时间的问题，以及启动失败时覆盖旧场次路径的问题。
+- 事件日志时间改为跟随系统本地时区，修复同秒同类事件去重漏报、过期结果覆盖最快圈与历史大文件加载效率问题，并补全英文界面的监控错误翻译。
+- 移除 `Start-Server.ps1` 中易误判的 `Get-NetUDPEndpoint` 预检，统一由 Python 端 `SO_EXCLUSIVEADDRUSE` 绑定校验；修复 `Start-Client.ps1` 空命令行、路径大小写和通配符匹配问题；统一远程启动项的 `-EnableGRPC=false` 并优化缺失日志目录提示。
+- 移除已废弃的客户端独立监视器入口及旧 ListenHost 残留代码。
+- 诊断读取脚本改为动态加载 `content_catalog.json` 中的全部 17 张地图，修复 `dev/tools/trace-remote-vehicle.py` 导入路径。
+- 新增英文说明文档 `README.en.md`（默认保持中文 `README.md`）。
+
+## v0.1.0
 
 首个 Windows x64 测试版本，适配 KartKraft 1.1.4.3127（Steam build 10203351）。需在本机安装对应版本的游戏并登录 Steam。
 

@@ -6,7 +6,7 @@
 >
 > **Development preview — known bugs remain.**
 
-Current version: `0.1.0`. The Windows self-test archive includes the launcher and bundled runtime. The Git source can be used for development and review; the runtime must be prepared separately. [Changelog](CHANGELOG.md) · [Release Guide](docs/RELEASING.md) · [Development Notes](docs/DEVELOPMENT.md)
+Current version: `0.1.1`. The Windows self-test archive includes the launcher and bundled runtime. The Git source can be used for development and review; the runtime must be prepared separately. [Changelog](CHANGELOG.md) · [Release Guide](docs/RELEASING.md) · [Development Notes](docs/DEVELOPMENT.md)
 
 ## How It Works
 

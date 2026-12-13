@@ -2,7 +2,7 @@
 
 ## 项目定位
 
-本目录是 2026-11-16 从 `output/01-DedicatedServer` 整理出的后续开发源。当前为开发测试版，0.1.0 的本地发行准备见 `docs/RELEASING.md`。先读 `README.md` 的原理与限制，以及 [开发记录](docs/DEVELOPMENT.md)，再修改代码。
+本目录是 2026-11-16 从 `output/01-DedicatedServer` 整理出的后续开发源。当前为开发测试版，0.1.1 的本地发行准备见 `docs/RELEASING.md`。先读 `README.md` 的原理与限制，以及 [开发记录](docs/DEVELOPMENT.md)，再修改代码。
 
 当前适配 Windows x64 和 KartKraft 1.1.4.3127 / Steam build 10203351。图形启动器默认监听 `0.0.0.0:18886`，进阶设置可编辑监听 IPv4 和 UDP 端口。已验证本机与 Radmin 两名客机同时接入、发车、同步名单及车辆互见，也已验证 AMSP 正式赛道的双车低速碰撞。更多实测范围见 [开发记录](docs/DEVELOPMENT.md#已验证)。
 

@@ -6,7 +6,7 @@
 >
 > **开发测试版，仍有较多已知 Bug。**
 
-当前版本为 `0.1.0`。Windows 自测包包含启动器与运行环境。Git 源码可用于开发和审查，运行时需单独准备。 [版本说明](CHANGELOG.md) · [发行准备](docs/RELEASING.md) · [开发相关](docs/DEVELOPMENT.md)
+当前版本为 `0.1.1`。Windows 自测包包含启动器与运行环境。Git 源码可用于开发和审查，运行时需单独准备。 [版本说明](CHANGELOG.md) · [发行准备](docs/RELEASING.md) · [开发相关](docs/DEVELOPMENT.md)
 
 ## 大致原理
 
