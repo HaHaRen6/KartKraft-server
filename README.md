@@ -1,5 +1,7 @@
 # KartKraft dedicated server launcher
 
+简体中文 | [English](README.en.md)
+
 > 这是一个非官方的 KartKraft 独立服务器启动器，可在 Windows 上启动无画面的独立服务器。玩家使用 Steam 客户端加入。已实测本机客户端与通过 Radmin VPN 连接的远程客户端同场练习。
 >
 > **开发测试版，仍有较多已知 Bug。**
@@ -45,7 +47,7 @@
 
 1. 请开服者提供服务器的局域网或 Radmin VPN IPv4 和 UDP 端口，并确认服务器已显示「可加入」。
 2. 在远程客户端所在电脑打开 Windows PowerShell。修改下方代码中的 `$address` 和 `$port`，粘贴并运行整段代码。
-3. 将输出的 `-UserDir="..."` 整行粘贴到 Steam → KartKraft → 属性 → 通用 → 启动选项，再从 Steam 启动游戏。
+3. 将输出的 `-UserDir="..." -EnableGRPC=false` 整行粘贴到 Steam → KartKraft → 属性 → 通用 → 启动选项，再从 Steam 启动游戏。
 
 <details>
 <summary><strong>首次生成客户端连接配置（无需下载脚本）</strong></summary>
@@ -89,7 +91,7 @@
         $source = "$saved\Config\WindowsNoEditor\$name"
         if (Test-Path -LiteralPath $source -PathType Leaf) { Copy-Item -LiteralPath $source -Destination $config }
     }
-    $launch = '-UserDir="{0}"' -f $profile
+    $launch = '-UserDir="{0}" -EnableGRPC=false' -f $profile
     [IO.File]::WriteAllText("$profile\launch-options.txt", $launch)
     $launch
 }
@@ -153,7 +155,7 @@
 - **右侧对象表**按通道列出关联对象、当前排队和该通道的采样峰值。排队达到 192 时显示预警色，达到 240 时显示高位告警色。运行状态还可显示实际地图、网络 Tick 上限、当前阶段碰撞状态和 PID。
 - **日志计数与历史**。页内汇总可靠队列溢出、连接关闭、玩家加入和乱序快照。实时读取目标为每秒 4 次，采样文件约每秒写入 1 条。可「导出快照」保存当前数据、用「历史采样」打开服务器的 `telemetry.jsonl`，或点「返回实时」继续查看当前连接。
 
-可单独打开服务器发送队列监视器或本机客户端发送队列监视器。 [服务器监视器](scripts/Open-NetMonitor.cmd) · [本机客户端监视器](scripts/Open-ClientNetMonitor.cmd)
+可单独打开服务器发送队列监视器。 [服务器监视器](scripts/Open-NetMonitor.cmd)
 
 ### 启动器操作与日志
 
