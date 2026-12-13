@@ -17,7 +17,7 @@ if ($Address -notmatch '^\d{1,3}(\.\d{1,3}){3}$' -or
 
 # Only normal local-play logs, never another guest's copied profile or join URL.
 # Play once normally with the intended Steam account before using old backups.
-$files = @(Get-ChildItem -LiteralPath $LogDirectory -Filter 'project_k*.log' -File |
+$files = @(Get-ChildItem -LiteralPath $LogDirectory -Filter 'project_k*.log' -File -ErrorAction SilentlyContinue |
     Sort-Object LastWriteTime -Descending)
 $travel = $null
 $source = $null
@@ -49,7 +49,7 @@ New-Item -ItemType Directory -Path $config | Out-Null
 $ini = @('[/Script/project_k.BDGameInstance]', ('MainMenuLevelName={0}:{1}{2}' -f $Address, $Port, $identity))
 $utf8 = New-Object Text.UTF8Encoding($false)
 [IO.File]::WriteAllLines((Join-Path $config 'Game.ini'), $ini, $utf8)
-$launch = '-UserDir="{0}"' -f $profile
+$launch = '-UserDir="{0}" -EnableGRPC=false' -f $profile
 [IO.File]::WriteAllText((Join-Path $profile 'launch-options.txt'), $launch, $utf8)
 Write-Host ('Identity source: ' + $source)
 Write-Host 'Copy the following line into Steam launch options:'

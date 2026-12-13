@@ -93,19 +93,9 @@ function Start-KKGame([string]$Exe, [string]$Profile, [string]$Extra = '') {
 }
 function New-KKGuest([string]$Address, [int]$Port) {
     $launch = & (Join-Path $kkPackage 'scripts\New-KartKraftGuestAuto.ps1') -Address $Address -Port $Port -OutputRoot (Join-Path $kkPackage 'runs')
-    if ($launch -notmatch '^-UserDir="([^"]+)"$') { throw 'Identity generator did not return one valid profile.' }
+    if ($launch -notmatch '^-UserDir="([^"]+)"(?:\s+-EnableGRPC=false)?$') { throw 'Identity generator did not return one valid profile.' }
     $profile = $Matches[1]
     Copy-KKLocalPreferences $profile
     Write-KKText (Join-Path $profile 'Saved\Config\WindowsNoEditor\Engine.ini') "[Core.Log]`nLogTaskSystem=Verbose`nLogNet=Verbose`n"
     return $profile
-}
-function Start-KKWatch {
-    $state = Join-Path $kkPackage 'runs\host-watch'
-    [IO.Directory]::CreateDirectory($state) | Out-Null
-    $stop = Join-Path $state 'stop.request'
-    if (Test-Path -LiteralPath $stop) { Remove-Item -LiteralPath $stop }
-    $script = Join-Path $kkPackage 'work\watch-kartkraft-host.py'
-    $args = '"{0}" --state-root "{1}" --profile-root "{2}"' -f $script,$state,(Join-Path $kkPackage 'runs')
-    $tag = [guid]::NewGuid().ToString('N')
-    Start-Process -FilePath $kkPython -ArgumentList $args -WindowStyle Hidden -RedirectStandardOutput (Join-Path $state ($tag+'.out.txt')) -RedirectStandardError (Join-Path $state ($tag+'.err.txt')) | Out-Null
 }

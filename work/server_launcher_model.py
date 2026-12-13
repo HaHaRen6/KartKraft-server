@@ -123,14 +123,14 @@ def remote_setup_command(address, port, package=PACKAGE):
     return (
         '& {\n$ErrorActionPreference = \'Stop\'\n$launch = & {\n'+generator+
         f"\n}} -Address '{host}' -Port {port} -OutputRoot (Join-Path $env:LOCALAPPDATA 'KartKraft-Client')\n"+
-        r'''if ($launch -notmatch '^-UserDir="([^"]+)"$') { throw 'No Guest profile was generated.' }
+        r'''if ($launch -notmatch '^-UserDir="([^"]+)"(?:\s+-EnableGRPC=false)?$') { throw 'No Guest profile was generated.' }
 $config = Join-Path $Matches[1] 'Saved\Config\WindowsNoEditor'
 $defaults = Join-Path $env:LOCALAPPDATA 'project_k\Saved\Config\WindowsNoEditor'
 foreach ($name in 'Input.ini', 'GameUserSettings.ini', 'Preferences.ini') {
     $source = Join-Path $defaults $name
     if (Test-Path -LiteralPath $source -PathType Leaf) { Copy-Item -LiteralPath $source -Destination $config }
 }
-$launch = "$launch -EnableGRPC=false"
+if ($launch -notmatch '(?i)\s-EnableGRPC=false$') { $launch = "$launch -EnableGRPC=false" }
 Set-Clipboard -Value $launch
 $launch
 }

@@ -69,7 +69,6 @@ if ($CheckOnly) {
     Write-Host ('Preflight OK: ' + $exe)
     exit 0
 }
-if (Get-NetUDPEndpoint -LocalPort $Port -ErrorAction SilentlyContinue) { throw "UDP $Port is already in use. Stop the previous server first." }
 $name = $RunName
 if (-not $name) { $name = 'server-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0,6) }
 if ($name -notmatch '^server-[A-Za-z0-9-]{1,80}$') { throw 'Invalid server run name.' }
